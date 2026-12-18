@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURVEX | Intelligence</title>
+<style>
+:root {
+  --bg:#101713;
+  --panel:#19231d;
+  --panel2:#202d25;
+  --line:rgba(195,220,199,.13);
+  --text:#edf4ed;
+  --muted:#92a398;
+  --green:#9bc8a5;
+  --glow:#6fbd89;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:
+    radial-gradient(ellipse at 75% 5%,#294334 0,transparent 34%),
+    radial-gradient(ellipse at 10% 75%,#1a3026 0,transparent 40%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button { font:inherit; cursor:pointer; }
+.layout { display:flex; min-height:100vh; }
+.sidebar {
+  width:225px; flex-shrink:0;
+  padding:28px 18px;
+  border-right:1px solid var(--line);
+  background:rgba(13,20,16,.78);
+}
+.logo {
+  font-size:23px; font-weight:850;
+  letter-spacing:4px; padding:5px 12px 35px;
+}
+.logo span { color:var(--green); }
+.side-label {
+  color:#708277; font-size:10px;
+  letter-spacing:2px; padding:16px 12px 10px;
+}
+.nav {
+  display:block; width:100%; text-align:left;
+  border:1px solid transparent;
+  border-radius:9px; padding:12px;
+  margin:3px 0; color:var(--muted);
+  background:transparent; font-size:13px;
+}
+.nav.active,.nav:hover {
+  color:var(--text);
+  background:linear-gradient(110deg,#304638,#1c2b22);
+  border-color:#506e57;
+}
+.sidebar-bottom {
+  margin-top:55px; padding:15px;
+  border:1px solid var(--line); border-radius:12px;
+  background:#19241d;
+}
+.sidebar-bottom small { color:var(--muted); }
+main { flex:1; min-width:0; padding:30px 35px 55px; }
+.topbar {
+  display:flex; justify-content:space-between;
+  align-items:center; gap:15px; margin-bottom:35px;
+}
+.kicker {
+  color:var(--green); font-size:10px;
+  letter-spacing:2px; text-transform:uppercase;
+}
+h1 { font-size:30px; letter-spacing:-1px; margin:7px 0; }
+.subtitle { color:var(--muted); font-size:13px; }
+.pill {
+  border:1px solid #526e59; background:#203328;
+  border-radius:30px; padding:8px 13px;
+  color:#b5d6ba; font-size:11px;
+}
+.grid { display:grid; gap:16px; }
+.metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.panel {
+  border:1px solid var(--line);
+  border-radius:15px; padding:19px;
+  background:linear-gradient(145deg,rgba(37,53,43,.88),rgba(20,29,23,.85));
+  box-shadow:0 15px 45px rgba(0,0,0,.14);
+  backdrop-filter:blur(15px);
+}
+.metric-label { color:var(--muted); font-size:12px; }
+.metric-value { font-size:30px; margin:12px 0 5px; font-weight:700; }
+.metric-note { font-size:11px; color:#a6c8aa; }
+.section-title {
+  display:flex; justify-content:space-between;
+  align-items:center; gap:12px; margin-bottom:17px;
+}
+h2 { font-size:16px; margin:0; }
+.section-note { color:var(--muted); font-size:11px; }
+.main-grid {
+  grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);
+  margin-top:17px;
+}
+.map-panel { min-height:360px; overflow:hidden; position:relative; }
+.map-art {
+  position:relative; height:265px; overflow:hidden;
+  border-radius:11px;
+  background:
+    linear-gradient(rgba(134,177,143,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(134,177,143,.055) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 50%,#314c39,#1b2c21 65%,#17231b);
+  background-size:28px 28px,28px 28px,auto;
+}
+.map-art svg { width:100%; height:100%; }
+.map-label {
+  position:absolute; color:#d5e8d6;
+  font-size:11px; background:#17251de8;
+  border:1px solid #57745d; padding:7px 10px;
+  border-radius:7px;
+}
+.map-label.one { top:21%; left:48%; }
+.map-label.two { top:59%; left:14%; }
+.map-label.three { top:72%; left:61%; }
+.map-caption {
+  position:absolute; bottom:12px; right:12px;
+  font-size:9px; color:#a9b9ac;
+}
+.market-list { display:grid; gap:13px; }
+.market-row {
+  display:flex; justify-content:space-between;
+  align-items:center; padding:13px 0;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+.market-row:last-child { border:0; }
+.score { color:var(--green); font-weight:700; }
+.bar {
+  height:5px; border-radius:9px;
+  background:#33443a; margin-top:8px; overflow:hidden;
+}
+.bar span {
+  display:block; height:100%;
+  background:linear-gradient(90deg,#648f70,#b2d5ae);
+  border-radius:9px;
+}
+.bottom-grid {
+  grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);
+  margin-top:17px;
+}
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th {
+  text-align:left; color:#84968a;
+  font-size:10px; letter-spacing:1px;
+  font-weight:500; padding:12px 8px;
+}
+td { padding:14px 8px; border-top:1px solid var(--line); }
+.intent {
+  color:#b8d9bd; background:#294334;
+  padding:5px 8px; border-radius:5px; font-size:10px;
+}
+.signal {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 0; border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+.signal:last-child { border:0; }
+.signal-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#a4d3a7; box-shadow:0 0 12px #77b982;
+}
+.disclaimer {
+  color:#84968a; font-size:10px;
+  margin-top:24px; line-height:1.7;
+}
+.filter {
+  background:#24352a; color:#dce9dd;
+  border:1px solid #49634f; border-radius:7px;
+  padding:8px 10px; font-size:11px;
+}
+@media(max-width:950px) {
+  .sidebar { width:180px; }
+  main { padding:25px 20px; }
+  .metrics { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:650px) {
+  .layout { display:block; }
+  .sidebar {
+    width:100%; padding:14px;
+    border-right:0; border-bottom:1px solid var(--line);
+  }
+  .logo { padding:4px 8px 12px; }
+  .side-label,.sidebar-bottom { display:none; }
+  .nav {
+    display:inline-block; width:auto;
+    padding:9px; font-size:11px;
+  }
+  main { padding:24px 14px; }
+  .main-grid,.bottom-grid { grid-template-columns:1fr; }
+  .topbar { align-items:flex-start; }
+  h1 { font-size:25px; }
+  .map-panel { min-height:320px; }
+  .table-wrap { overflow-x:auto; }
+  table { min-width:450px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">AURV<span>EX</span></div>
+  <div class="side-label">INTELLIGENCE</div>
+  <button class="nav active">◈ Overview</button>
+  <button class="nav" onclick="document.getElementById('markets').scrollIntoView({behavior:'smooth'})">◎ Markets</button>
+  <button class="nav" onclick="document.getElementById('keywords').scrollIntoView({behavior:'smooth'})">⌘ Keywords</button>
+  <button class="nav" onclick="document.getElementById('signals').scrollIntoView({behavior:'smooth'})">⌁ Signals</button>
+  <div class="side-label">WORKSPACE</div>
+  <button class="nav" onclick="alert('Lead management is planned for a future version.')">◫ Lead management</button>
+  <button class="nav" onclick="alert('Settings are planned for a future version.')">⚙ Settings</button>
+  <div class="sidebar-bottom">
+    <div class="kicker">SYSTEM STATUS</div>
+    <p style="margin:12px 0 5px;font-size:13px">Prototype active</p>
+    <small>Synthetic research environment</small>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <div class="kicker">AURVEX / LOCAL INTELLIGENCE</div>
+      <h1>Opportunity overview</h1>
+      <div class="subtitle">Hyperlocal research environment · Tennessee</div>
+    </div>
+    <div class="pill">● DEMO ENVIRONMENT</div>
+  </div>
+
+  <div class="grid metrics">
+    <div class="panel">
+      <div class="metric-label">Indexed keywords</div>
+      <div class="metric-value">248</div>
+      <div class="metric-note">Illustrative dataset</div>
+    </div>
+    <div class="panel">
+      <div class="metric-label">Opportunity signals</div>
+      <div class="metric-value">36</div>
+      <div class="metric-note">Simulated opportunities</div>
+    </div>
+    <div class="panel">
+      <div class="metric-label">Target markets</div>
+      <div class="metric-value">03</div>
+      <div class="metric-note">Selected locations</div>
+    </div>
+    <div class="panel">
+      <div class="metric-label">Active leads</div>
+      <div class="metric-value">12</div>
+      <div class="metric-note">Fictional demo records</div>
+    </div>
+  </div>
+
+  <div class="grid main-grid">
+    <section class="panel map-panel" id="markets">
+      <div class="section-title">
+        <div>
+          <div class="kicker">SPATIAL INTELLIGENCE</div>
+          <h2 style="margin-top:6px">Regional opportunity field</h2>
+        </div>
+        <span class="pill">TENNESSEE / DEMO</span>
+      </div>
+      <div class="map-art">
+        <svg viewBox="0 0 600 265" preserveAspectRatio="none">
+          <defs>
+            <radialGradient id="pulse">
+              <stop stop-color="#b4e8ba" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#b4e8ba" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path d="M30 180 Q150 70 260 150 T560 70" fill="none" stroke="#8ab895" stroke-opacity=".35" stroke-width="1.5"/>
+          <path d="M40 70 Q180 210 330 80 T580 190" fill="none" stroke="#8ab895" stroke-opacity=".25"/>
+          <path d="M100 20 L170 240 M250 10 L310 250 M410 10 L380 250 M520 20 L480 240" stroke="#8ab895" stroke-opacity=".12" fill="none"/>
+          <circle cx="300" cy="100" r="55" fill="url(#pulse)"/>
+          <circle cx="160" cy="150" r="35" fill="url(#pulse)"/>
+          <circle cx="410" cy="185" r="35" fill="url(#pulse)"/>
+          <g fill="#b9e6bf" stroke="#d6f1d8" stroke-width="1.2">
+            <circle cx="300" cy="100" r="5"/>
+            <circle cx="160" cy="150" r="4"/>
+            <circle cx="410" cy="185" r="4"/>
+          </g>
+          <g stroke="#a3d4a9" stroke-dasharray="4 5" stroke-opacity=".6" fill="none">
+            <path d="M300 100 L160 150 L410 185 Z"/>
+          </g>
+        </svg>
+        <div class="map-label one">Nashville</div>
+        <div class="map-label two">Brentwood</div>
+        <div class="map-label three">Franklin</div>
+        <div class="map-caption">ABSTRACT SPATIAL VISUALIZATION · NOT A NAVIGATION MAP</div>
+      </div>
+      <div class="section-note" style="margin-top:14px">Three selected research locations · illustrative connections</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div>
+          <div class="kicker">MARKET ANALYSIS</div>
+          <h2 style="margin-top:6px">Opportunity index</h2>
+        </div>
+      </div>
+      <div class="market-list">
+        <div>
+          <div class="market-row"><span>Nashville</span><span class="score">86 / 100</span></div>
+          <div class="bar"><span style="width:86%"></span></div>
+        </div>
+        <div>
+          <div class="market-row"><span>Brentwood</span><span class="score">72 / 100</span></div>
+          <div class="bar"><span style="width:72%"></span></div>
+        </div>
+        <div>
+          <div class="market-row"><span>Franklin</span><span class="score">79 / 100</span></div>
+          <div class="bar"><span style="width:79%"></span></div>
+        </div>
+      </div>
+      <p class="disclaimer">Scores are invented solely to demonstrate the interface. They are not market findings.</p>
+    </section>
+  </div>
+
+  <div class="grid bottom-grid">
+    <section class="panel" id="keywords">
+      <div class="section-title">
+        <div>
+          <div class="kicker">SEARCH INTELLIGENCE</div>
+          <h2 style="margin-top:6px">Keyword opportunity explorer</h2>
+        </div>
+        <button class="filter" onclick="filterKeywords()">Change market</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>SEARCH PHRASE</th><th>MARKET</th><th>INTENT</th><th>SCORE</th></tr>
+          </thead>
+          <tbody id="keywordRows">
+            <tr><td>Mobile diesel mechanic</td><td>Nashville</td><td><span class="intent">High</span></td><td>92</td></tr>
+            <tr><td>Emergency truck repair</td><td>Brentwood</td><td><span class="intent">High</span></td><td>85</td></tr>
+            <tr><td>Mobile diesel repair</td><td>Franklin</td><td><span class="intent">High</span></td><td>81</td></tr>
+            <tr><td>Fleet diesel maintenance</td><td>Nashville</td><td><span class="intent">Medium</span></td><td>74</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="signals">
+      <div class="kicker">INTELLIGENCE FEED</div>
+      <h2 style="margin:7px 0 12px">Research signals</h2>
+      <div class="signal"><span class="signal-dot"></span><span>Local service category selected</span></div>
+      <div class="signal"><span class="signal-dot"></span><span>Three target markets configured</span></div>
+      <div class="signal"><span class="signal-dot"></span><span>Sample keyword set loaded</span></div>
+      <div class="signal"><span class="signal-dot"></span><span>Live data connection pending</span></div>
+    </section>
+  </div>
+
+  <div class="disclaimer">
+    AURVEX PROTOTYPE · All figures, scores, keywords and lead counts shown here are synthetic demonstration data. No live search metrics, rankings, competitor records or customer leads are connected. Authentication and private data storage must be configured before real information is used.
+  </div>
+</main>
+</div>
+
+<script>
+const allKeywords = [
+  ["Mobile diesel mechanic","Nashville","High",92],
+  ["Emergency truck repair","Brentwood","High",85],
+  ["Mobile diesel repair","Franklin","High",81],
+  ["Fleet diesel maintenance","Nashville","Medium",74]
+];
+
+let currentMarket = "All";
+
+function filterKeywords() {
+  const markets = ["All","Nashville","Brentwood","Franklin"];
+  const index = markets.indexOf(currentMarket);
+  currentMarket = markets[(index + 1) % markets.length];
+
+  const filtered = currentMarket === "All"
+    ? allKeywords
+    : allKeywords.filter(row => row[1] === currentMarket);
+
+  document.getElementById("keywordRows").innerHTML =
+    filtered.map(row => `
+      <tr>
+        <td>${row[0]}</td>
+        <td>${row[1]}</td>
+        <td><span class="intent">${row[2]}</span></td>
+        <td>${row[3]}</td>
+      </tr>
+    `).join("");
+
+  document.querySelector(".filter").textContent =
+    currentMarket === "All" ? "Change market" : currentMarket + " ×";
+}
+</script>
+</body>
+</html>
