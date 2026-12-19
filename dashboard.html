@@ -652,5 +652,270 @@ startAurvexLogin();
 })();
 </script>
 <!-- END AURVEX LEADS MANAGER -->
+
+<section id="aurvex-keyword-engine" class="aurvex-keyword-engine">
+  <div class="keyword-header">
+    <p class="keyword-eyebrow">AURVEX / INTELLIGENCE MODULE 01</p>
+    <h2>Hyperlocal Keyword Intelligence</h2>
+    <p>Capture local search opportunities, classify buyer intent, and build an evidence-backed opportunity library.</p>
+  </div>
+
+  <div class="keyword-panel">
+    <h3>Capture a keyword opportunity</h3>
+
+    <form id="aurvex-keyword-form">
+      <label for="ak-keyword">Search phrase</label>
+      <input id="ak-keyword" required placeholder="e.g. emergency mobile diesel mechanic Nashville">
+
+      <div class="keyword-grid">
+        <div>
+          <label for="ak-city">Target market</label>
+          <select id="ak-city" required>
+            <option value="Nashville">Nashville</option>
+            <option value="Brentwood">Brentwood</option>
+            <option value="Franklin">Franklin</option>
+          </select>
+        </div>
+        <div>
+          <label for="ak-intent">Buying intent</label>
+          <select id="ak-intent">
+            <option value="high">High — ready to hire</option>
+            <option value="medium">Medium — comparing services</option>
+            <option value="low">Low — general research</option>
+            <option value="unknown">Not yet determined</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="ak-score">Opportunity score: <span id="ak-score-value">50</span>/100</label>
+      <input id="ak-score" type="range" min="0" max="100" value="50">
+
+      <label for="ak-searches">Estimated monthly searches (optional)</label>
+      <input id="ak-searches" type="number" min="0" placeholder="Leave blank if unknown">
+
+      <label for="ak-source">Evidence source</label>
+      <input id="ak-source" placeholder="e.g. Google search, Keyword Planner">
+
+      <label for="ak-url">Evidence link (optional)</label>
+      <input id="ak-url" type="url" placeholder="https://...">
+
+      <label for="ak-notes">Research notes</label>
+      <textarea id="ak-notes" rows="3" placeholder="What evidence supports this opportunity?"></textarea>
+
+      <button type="submit" id="ak-save">Save opportunity</button>
+      <p id="ak-message" role="status"></p>
+    </form>
+  </div>
+
+  <div class="keyword-panel">
+    <div class="keyword-list-heading">
+      <div>
+        <p class="keyword-eyebrow">YOUR RESEARCH LIBRARY</p>
+        <h3>Saved opportunities</h3>
+      </div>
+      <button type="button" id="ak-refresh">Refresh</button>
+    </div>
+    <div id="ak-results">Loading saved opportunities...</div>
+  </div>
+</section>
+
+<style>
+.aurvex-keyword-engine {
+  max-width: 1100px;
+  margin: 48px auto;
+  padding: 24px;
+  color: #e9e9e3;
+  font-family: inherit;
+}
+.keyword-header { margin-bottom: 24px; }
+.keyword-header h2 { font-size: clamp(25px, 4vw, 38px); margin: 8px 0; }
+.keyword-header p { color: #a9b0a8; line-height: 1.6; }
+.keyword-eyebrow {
+  color: #9eaf9e !important;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+.keyword-panel {
+  background: rgba(255,255,255,.035);
+  border: 1px solid rgba(180,195,180,.17);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+}
+.keyword-panel h3 { margin-top: 0; }
+.keyword-panel label {
+  display: block;
+  margin: 16px 0 7px;
+  color: #c6cec5;
+  font-size: 13px;
+}
+.keyword-panel input,
+.keyword-panel select,
+.keyword-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(180,195,180,.2);
+  background: #202722;
+  color: #f1f1eb;
+  font: inherit;
+}
+.keyword-panel input[type="range"] { padding: 0; }
+.keyword-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 14px;
+}
+.keyword-panel button {
+  border: 1px solid #879987;
+  background: #718573;
+  color: #101711;
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.keyword-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.keyword-record {
+  padding: 15px 0;
+  border-top: 1px solid rgba(180,195,180,.15);
+}
+.keyword-record strong { display: block; margin-bottom: 6px; }
+.keyword-meta { color: #a9b0a8; font-size: 13px; line-height: 1.7; }
+.keyword-record a { color: #b7c9b7; }
+#ak-message { color: #b7c9b7; min-height: 20px; }
+@media(max-width:600px) {
+  .keyword-grid { grid-template-columns: 1fr; }
+  .aurvex-keyword-engine { padding: 14px; }
+}
+</style>
+
+<script>
+(() => {
+  const form = document.getElementById('aurvex-keyword-form');
+  if (!form || !window.supabaseClient) {
+    const target = document.getElementById('ak-message');
+    if (target) target.textContent = 'Database connection not found. Check the existing Supabase login script.';
+    return;
+  }
+
+  const db = window.supabaseClient;
+  const message = document.getElementById('ak-message');
+  const results = document.getElementById('ak-results');
+  const score = document.getElementById('ak-score');
+
+  score.addEventListener('input', () => {
+    document.getElementById('ak-score-value').textContent = score.value;
+  });
+
+  async function loadOpportunities() {
+    results.textContent = 'Loading...';
+    const { data, error } = await db
+      .from('keyword_opportunities')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      results.textContent = 'Could not load opportunities: ' + error.message;
+      return;
+    }
+
+    results.replaceChildren();
+
+    if (!data || data.length === 0) {
+      results.textContent = 'No saved opportunities yet. Add your first keyword above.';
+      return;
+    }
+
+    data.forEach(item => {
+      const record = document.createElement('div');
+      record.className = 'keyword-record';
+
+      const title = document.createElement('strong');
+      title.textContent = item.keyword;
+
+      const meta = document.createElement('div');
+      meta.className = 'keyword-meta';
+      meta.textContent =
+        item.city + ' · Intent: ' + item.search_intent +
+        ' · Score: ' + item.opportunity_score + '/100' +
+        (item.estimated_monthly_searches != null
+          ? ' · Estimated searches: ' + item.estimated_monthly_searches
+          : '');
+
+      record.append(title, meta);
+
+      if (item.source_url) {
+        try {
+          const url = new URL(item.source_url);
+          if (url.protocol === 'https:' || url.protocol === 'http:') {
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = item.source_name || 'View evidence source';
+            record.append(link);
+          }
+        } catch (_) {}
+      }
+
+      if (item.research_notes) {
+        const notes = document.createElement('p');
+        notes.className = 'keyword-meta';
+        notes.textContent = item.research_notes;
+        record.append(notes);
+      }
+
+      results.append(record);
+    });
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    message.textContent = 'Saving...';
+
+    const searches = document.getElementById('ak-searches').value;
+    const sourceUrl = document.getElementById('ak-url').value.trim();
+
+    const record = {
+      keyword: document.getElementById('ak-keyword').value.trim(),
+      service_category: 'mobile_diesel',
+      city: document.getElementById('ak-city').value,
+      search_intent: document.getElementById('ak-intent').value,
+      opportunity_score: Number(score.value),
+      estimated_monthly_searches: searches === '' ? null : Number(searches),
+      source_name: document.getElementById('ak-source').value.trim() || null,
+      source_url: sourceUrl || null,
+      research_notes: document.getElementById('ak-notes').value.trim() || null
+    };
+
+    const { error } = await db.from('keyword_opportunities').insert(record);
+
+    if (error) {
+      message.textContent = 'Save failed: ' + error.message;
+      return;
+    }
+
+    message.textContent = 'Opportunity saved.';
+    form.reset();
+    score.value = 50;
+    document.getElementById('ak-score-value').textContent = '50';
+    await loadOpportunities();
+  });
+
+  document.getElementById('ak-refresh').addEventListener('click', loadOpportunities);
+
+  db.auth.getSession().then(({ data }) => {
+    if (data.session) loadOpportunities();
+    else results.textContent = 'Please sign in to view your research library.';
+  });
+})();
+</script>
 </body>
 </html>
