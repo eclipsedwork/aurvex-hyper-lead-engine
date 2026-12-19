@@ -392,5 +392,126 @@ function filterKeywords() {
     currentMarket === "All" ? "Change market" : currentMarket + " ×";
 }
 </script>
+
+<!-- AURVEX SUPABASE LOGIN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://qntvmkobbjhswhdqxlep.supabase.co";
+const SUPABASE_KEY = "sb_publishable_lryHPlLqMcy2BaftGces9g_u3FONdMu";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function startAurvexLogin() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) {
+    document.body.insertAdjacentHTML("beforeend", `
+      <div id="aurvex-login" style="
+        position:fixed; inset:0; z-index:99999;
+        background:#151b19; color:#f1f2eb;
+        display:flex; align-items:center; justify-content:center;
+        font-family:Arial,sans-serif; padding:24px;">
+        <div style="width:100%;max-width:380px;">
+          <h1 style="letter-spacing:5px;">AURVEX</h1>
+          <p style="color:#aab5ad;">Private operations dashboard</p>
+          <form id="aurvex-form">
+            <input id="aurvex-email" type="email"
+              placeholder="Email address" required
+              style="box-sizing:border-box;width:100%;padding:14px;margin:10px 0;background:#26302b;color:white;border:1px solid #526057;border-radius:8px;">
+            <input id="aurvex-password" type="password"
+              placeholder="Password (minimum 6 characters)" required minlength="6"
+              style="box-sizing:border-box;width:100%;padding:14px;margin:10px 0;background:#26302b;color:white;border:1px solid #526057;border-radius:8px;">
+            <button type="submit" style="width:100%;padding:14px;margin-top:12px;background:#a9b99e;color:#172019;border:0;border-radius:8px;font-weight:bold;">
+              Sign in
+            </button>
+          </form>
+          <button id="aurvex-signup" style="width:100%;padding:14px;margin-top:10px;background:transparent;color:#dce5d8;border:1px solid #526057;border-radius:8px;">
+            Create account
+          </button>
+          <p id="aurvex-message" style="color:#c6d2c4;font-size:14px;"></p>
+        </div>
+      </div>
+    `);
+  } else {
+    addSignOutButton();
+  }
+
+  document.getElementById("aurvex-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("aurvex-email").value;
+    const password = document.getElementById("aurvex-password").value;
+    const message = document.getElementById("aurvex-message");
+
+    message.textContent = "Signing in...";
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email, password
+    });
+
+    message.textContent = error ? error.message : "Signed in!";
+    if (!error) {
+      document.getElementById("aurvex-login")?.remove();
+      addSignOutButton();
+    }
+  });
+
+  document.getElementById("aurvex-signup")?.addEventListener("click", async () => {
+    const email = document.getElementById("aurvex-email").value;
+    const password = document.getElementById("aurvex-password").value;
+    const message = document.getElementById("aurvex-message");
+
+    if (!email || password.length < 6) {
+      message.textContent = "Enter your email and a password of at least 6 characters.";
+      return;
+    }
+
+    message.textContent = "Creating account...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.href
+      }
+    });
+
+    message.textContent = error
+      ? error.message
+      : data.session
+        ? "Account created. You are signed in."
+        : "Check your email to confirm your account, then sign in.";
+
+    if (!error && data.session) {
+      document.getElementById("aurvex-login")?.remove();
+      addSignOutButton();
+    }
+  });
+}
+
+function addSignOutButton() {
+  if (document.getElementById("aurvex-logout")) return;
+
+  document.body.insertAdjacentHTML("beforeend", `
+    <button id="aurvex-logout" style="
+      position:fixed;bottom:18px;right:18px;z-index:99998;
+      padding:10px 16px;background:#26352d;color:white;
+      border:1px solid #718477;border-radius:8px;">
+      Sign out
+    </button>
+  `);
+
+  document.getElementById("aurvex-logout").addEventListener("click", async () => {
+    await supabaseClient.auth.signOut();
+    location.reload();
+  });
+}
+
+startAurvexLogin();
+</script>
+<!-- END AURVEX SUPABASE LOGIN -->
 </body>
 </html>
