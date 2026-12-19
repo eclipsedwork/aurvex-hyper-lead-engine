@@ -513,5 +513,142 @@ function addSignOutButton() {
 startAurvexLogin();
 </script>
 <!-- END AURVEX SUPABASE LOGIN -->
+
+<!-- AURVEX LEADS MANAGER -->
+<section id="aurvex-leads" style="
+  display:none;
+  max-width:900px;
+  margin:40px auto;
+  padding:24px;
+  background:#202923;
+  color:#f1f2eb;
+  border:1px solid #536257;
+  border-radius:14px;
+  font-family:Arial,sans-serif;
+">
+  <h2>AURVEX | Lead Management</h2>
+  <p style="color:#b7c2b8">
+    Your saved business opportunities.
+  </p>
+
+  <form id="aurvex-lead-form">
+    <input name="company_name" placeholder="Business name" required
+      style="box-sizing:border-box;width:100%;padding:12px;margin:7px 0;">
+    <input name="contact_name" placeholder="Contact name"
+      style="box-sizing:border-box;width:100%;padding:12px;margin:7px 0;">
+    <input name="email" type="email" placeholder="Email"
+      style="box-sizing:border-box;width:100%;padding:12px;margin:7px 0;">
+    <input name="phone" placeholder="Phone"
+      style="box-sizing:border-box;width:100%;padding:12px;margin:7px 0;">
+    <input name="service_area" placeholder="Service area"
+      style="box-sizing:border-box;width:100%;padding:12px;margin:7px 0;">
+    <textarea name="notes" placeholder="Research notes"
+      style="box-sizing:border-box;width:100%;padding:12px;margin:7px 0;"></textarea>
+    <button type="submit"
+      style="padding:12px 20px;background:#a9b99e;color:#172019;border:0;border-radius:7px;">
+      Save lead
+    </button>
+  </form>
+
+  <p id="aurvex-lead-message" aria-live="polite"></p>
+  <hr style="border-color:#536257;margin:24px 0;">
+  <h3>Saved leads</h3>
+  <div id="aurvex-lead-list">Loading...</div>
+</section>
+
+<script>
+(async function () {
+  const panel = document.getElementById("aurvex-leads");
+  const form = document.getElementById("aurvex-lead-form");
+  const message = document.getElementById("aurvex-lead-message");
+  const list = document.getElementById("aurvex-lead-list");
+
+  const { data: { session }, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !session) {
+    list.textContent = "Please sign in to manage leads.";
+    return;
+  }
+
+  panel.style.display = "block";
+
+  async function loadLeads() {
+    list.textContent = "Loading leads...";
+
+    const { data, error } = await supabaseClient
+      .from("leads")
+      .select("id, company_name, contact_name, email, phone, service_area, status, notes, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Could not load leads: " + error.message;
+      return;
+    }
+
+    list.replaceChildren();
+
+    if (!data.length) {
+      list.textContent = "No leads saved yet. Add your first business above.";
+      return;
+    }
+
+    data.forEach(lead => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "padding:14px;margin:12px 0;background:#2b372f;border:1px solid #536257;border-radius:9px;";
+
+      const title = document.createElement("strong");
+      title.textContent = lead.company_name;
+
+      const details = document.createElement("p");
+      details.style.color = "#c2cec3";
+      details.textContent = [
+        lead.contact_name,
+        lead.email,
+        lead.phone,
+        lead.service_area,
+        "Status: " + lead.status,
+        lead.notes
+      ].filter(Boolean).join(" · ");
+
+      card.append(title, details);
+      list.append(card);
+    });
+  }
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    message.textContent = "Saving lead...";
+
+    const values = new FormData(form);
+
+    const lead = {
+      company_name: values.get("company_name").trim(),
+      contact_name: values.get("contact_name").trim() || null,
+      email: values.get("email").trim() || null,
+      phone: values.get("phone").trim() || null,
+      service_area: values.get("service_area").trim() || null,
+      notes: values.get("notes").trim() || null
+    };
+
+    const { error } = await supabaseClient
+      .from("leads")
+      .insert(lead);
+
+    if (error) {
+      message.textContent = "Could not save: " + error.message;
+      return;
+    }
+
+    message.textContent = "Lead saved successfully.";
+    form.reset();
+    await loadLeads();
+  });
+
+  await loadLeads();
+})();
+</script>
+<!-- END AURVEX LEADS MANAGER -->
 </body>
 </html>
