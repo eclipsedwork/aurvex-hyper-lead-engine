@@ -810,9 +810,9 @@ startAurvexLogin();
   const results = document.getElementById('ak-results');
   const score = document.getElementById('ak-score');
 
-  score.addEventListener('input', () => {
-    document.getElementById('ak-score-value').textContent = score.value;
-  });
+  score.addEventListener('input', function () {
+  document.getElementById('ak-score-value').innerText = this.value;
+});
 
   async function loadOpportunities() {
     results.textContent = 'Loading...';
