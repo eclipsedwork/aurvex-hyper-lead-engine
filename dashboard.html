@@ -402,7 +402,7 @@ function filterKeywords() {
 const SUPABASE_URL = "https://qntvmkobbjhswhdqxlep.supabase.co";
 const SUPABASE_KEY = "sb_publishable_lryHPlLqMcy2BaftGces9g_u3FONdMu";
 
-const supabaseClient = window.supabase.createClient(
+window.supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
